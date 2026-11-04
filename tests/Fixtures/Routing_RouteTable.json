@@ -1,0 +1,22 @@
+[
+  {
+    "Country": "CZ",
+    "Depot": "50",
+    "Route": "5074",
+    "ZipCodes": {
+      "ZipCodeFrom": "54301",
+      "ZipCodeTo": "54370"
+    },
+    "ValidDate": "2026-11-04T00:00:00"
+  },
+  {
+    "Country": "PL",
+    "Depot": "51",
+    "Route": "5101",
+    "ZipCodes": {
+      "ZipCodeFrom": "52327",
+      "ZipCodeTo": "52327"
+    },
+    "ValidDate": "2026-11-04T00:00:00"
+  }
+]

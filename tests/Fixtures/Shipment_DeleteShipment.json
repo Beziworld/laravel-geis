@@ -1,0 +1,12 @@
+[
+  {
+    "ShipmentNumber": "1234567890123",
+    "IsStorno": true,
+    "ErrorMessage": null
+  },
+  {
+    "ShipmentNumber": "9876543210987",
+    "IsStorno": false,
+    "ErrorMessage": "Shipment was delivered and cannot be deleted"
+  }
+]

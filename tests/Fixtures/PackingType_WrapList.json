@@ -1,0 +1,12 @@
+[
+  {
+    "Code": "FP",
+    "Description": "EUR pallet",
+    "Returnable": true
+  },
+  {
+    "Code": "HP",
+    "Description": "Half-pallet",
+    "Returnable": false
+  }
+]

@@ -1,0 +1,101 @@
+{
+  "ShipmentNumber": "5554446667890",
+  "ShipmentNumberCust": "150F99Q654",
+  "Weight": 230.0,
+  "CodVarCode": "123456789",
+  "CodValue": "500",
+  "DelivDate": "2026-11-05T00:00:00",
+  "DelivPerson": "Karel",
+  "BorderDate": "2026-11-04T00:00:00",
+  "Volume": "0.9",
+  "RecAddress": {
+    "Name": "Geis Ejpovice",
+    "Name2": null,
+    "Street": "Zemská 211/I",
+    "City": "Ejpovice",
+    "ZipCode": "33701",
+    "Country": "CZ"
+  },
+  "SendAddress": {
+    "Name": "Vyšší dívčí",
+    "Name2": null,
+    "Street": "Vodičková 18",
+    "City": "Praha 1",
+    "ZipCode": "11000",
+    "Country": "CZ"
+  },
+  "History": [
+    {
+      "StatusDate": "2026-11-04T00:00:00",
+      "StatusName": "Entry depot",
+      "StatusCode": "20",
+      "DepName": "Ejpovice",
+      "Description": "Description"
+    },
+    {
+      "StatusDate": "2026-11-04T00:00:00",
+      "StatusName": "Loaded to delivery",
+      "StatusCode": "50",
+      "DepName": "Ejpovice",
+      "Description": null
+    }
+  ],
+  "ColliHistory": [
+    {
+      "StatusDate": "2026-11-04T00:00:00",
+      "ColliNumber": "555444666789001",
+      "StatusName": "Entry depot",
+      "StatusCode": "20",
+      "DepName": "Ejpovice",
+      "Description": "Description"
+    },
+    {
+      "StatusDate": "2026-11-04T00:00:00",
+      "ColliNumber": "555444666789002",
+      "StatusName": "Entry depot",
+      "StatusCode": "20",
+      "DepName": "Ejpovice",
+      "Description": "Description"
+    },
+    {
+      "StatusDate": "2026-11-04T00:00:00",
+      "ColliNumber": "555444666789001",
+      "StatusName": "Loaded to delivery",
+      "StatusCode": "50",
+      "DepName": "Ejpovice",
+      "Description": null
+    }
+  ],
+  "Services": [
+    {
+      "Name": "COD",
+      "Price": 500.0,
+      "Currency": "CZK"
+    },
+    {
+      "Name": "INS",
+      "Price": 400.0,
+      "Currency": "CZK"
+    }
+  ],
+  "Rows": [
+    {
+      "CountItems": 1,
+      "PackingType": "FP",
+      "Description": "Description",
+      "Weight": 150.0,
+      "Reference": "Customer row reference 1",
+      "Volume": 0.9,
+      "PartnerColliNumber": "123456789012345"
+    },
+    {
+      "CountItems": 1,
+      "PackingType": "HP",
+      "Description": "Description",
+      "Weight": 80.0,
+      "Reference": "Customer row reference 2",
+      "Volume": 0.6,
+      "PartnerColliNumber": "555456789012345"
+    }
+  ]
+}

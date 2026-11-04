@@ -1,0 +1,24 @@
+{
+  "Pickups": [
+    {
+      "IsOrder": true,
+      "Date": "2026-11-04T00:00:00",
+      "Name": "Vyšší dívčí",
+      "Street": "Vodičková 18",
+      "City": "Praha 1",
+      "ZipCode": "11000",
+      "CountryCode": "CZ",
+      "State": "Confirmed"
+    },
+    {
+      "IsOrder": false,
+      "Date": "2026-11-04T00:00:00",
+      "Name": "UGO",
+      "Street": "Náměstí Svobody",
+      "City": "Brno",
+      "ZipCode": "60200",
+      "CountryCode": "CZ",
+      "State": "Confirmed"
+    }
+  ]
+}

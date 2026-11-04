@@ -1,0 +1,19 @@
+{
+  "PickupDate": "2026-11-05T00:00:00",
+  "Contact": {
+    "Email": "recipient@email.com",
+    "FullName": "Contact name",
+    "Phone": "+420777777777"
+  },
+  "TotalWeight": 150.0,
+  "CountItems": 1,
+  "Note": "Note",
+  "PickUpItems": [
+    {
+      "CountItems": 1,
+      "Weight": 150.0,
+      "Type": "FP",
+      "Reference": "Reference"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "Volume": 0.0,
+  "SenderAddress": {
+    "Name": "Vyšší dívčí",
+    "Name2": null,
+    "Street": "Vodičková 18",
+    "City": "Praha 1",
+    "ZipCode": "11000",
+    "Country": "CZ"
+  },
+  "SenderContact": {
+    "Email": "sender@email.com",
+    "FullName": "Sender Contact",
+    "Phone": "+420987654321"
+  },
+  "PickUpDate": "2026-11-05T00:00:00",
+  "PartnerNumber": "1111999999",
+  "BurstId": "Burst number 1",
+  "ExportServices": [
+    {
+      "Code": "POJ",
+      "Parameter_1": "400",
+      "Parameter_2": "CZK",
+      "Parameter_3": null,
+      "Parameter_4": null,
+      "Parameter_5": null,
+      "Parameter_6": null,
+      "Parameter_7": null,
+      "Parameter_8": null
+    }
+  ],
+  "DeliveryAddress": {
+    "Name": "Geis Ejpovice",
+    "Name2": null,
+    "Street": "Zemská 211/I",
+    "City": "Ejpovice",
+    "ZipCode": "33701",
+    "Country": "CZ"
+  },
+  "DeliveryContact": {
+    "Email": "delivery@email.com",
+    "FullName": "Delivery Contact",
+    "Phone": "+420123456789"
+  },
+  "ExportItems": [
+    {
+      "CountItems": 1,
+      "Description": "Item 1",
+      "Type": "FP",
+      "Reference": "Ref123",
+      "Weight": 150.0,
+      "Volume": null,
+      "Width": 0.9,
+      "Length": 0.8,
+      "Height": 1.2,
+      "PartnerColliNumber": "Colli123",
+      "SubItems": null
+    },
+    {
+      "CountItems": 1,
+      "Description": "Item 2",
+      "Type": "HP",
+      "Reference": "Ref456",
+      "Weight": 1.0,
+      "Volume": 0.9,
+      "Width": null,
+      "Length": null,
+      "Height": null,
+      "PartnerColliNumber": "Colli456",
+      "SubItems": [
+        {
+          "Type": "PC",
+          "Number": "123456789"
+        },
+        {
+          "Type": "FP",
+          "Number": null
+        }
+      ]
+    }
+  ],
+  "Weight": 1.5,
+  "Reference": "Shipment reference",
+  "Note": "Fragile",
+  "NoteDriver": "Handle with care",
+  "ExWorks": false,
+  "ProductCategory": "B2B"
+}

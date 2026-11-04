@@ -1,0 +1,12 @@
+[
+  {
+    "Code": "1000",
+    "Abbreviation": "ABC",
+    "Description": "ABC service"
+  },
+  {
+    "Code": "2000",
+    "Abbreviation": "EFG",
+    "Description": "EFG service"
+  }
+]

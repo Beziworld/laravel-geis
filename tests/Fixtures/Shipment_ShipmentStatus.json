@@ -1,0 +1,12 @@
+[
+  {
+    "ShipmentNumber": "1234567890123",
+    "StatusCode": "BCK",
+    "StatusName": "Back to sender"
+  },
+  {
+    "ShipmentNumber": "9876543210987",
+    "StatusCode": "DLV",
+    "StatusName": "Delivered"
+  }
+]

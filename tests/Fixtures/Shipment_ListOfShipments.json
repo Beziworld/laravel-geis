@@ -1,0 +1,14 @@
+[
+  {
+    "ShipmentNumber": "1234567890123",
+    "IsOrder": true
+  },
+  {
+    "ShipmentNumber": "9876543210987",
+    "IsOrder": false
+  },
+  {
+    "ShipmentNumber": "9876543210999",
+    "IsOrder": false
+  }
+]

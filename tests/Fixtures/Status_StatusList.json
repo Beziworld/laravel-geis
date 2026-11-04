@@ -1,0 +1,10 @@
+[
+  {
+    "Code": "70",
+    "Description": "Delivered"
+  },
+  {
+    "Code": "50",
+    "Description": "Loaded to delivery"
+  }
+]
