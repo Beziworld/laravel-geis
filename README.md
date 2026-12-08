@@ -185,12 +185,84 @@ Geis::using(['customer_code' => $tenant->geis_code, 'password' => $tenant->geis_
 | `ApiException` | HTTP 400, 404, 409, 415 or 5xx: `errorCode()` (for example 2000, 2003, 2015, 2096), `apiMessage()`, `httpStatus()`. |
 | `AuthenticationFailed` | HTTP 401. |
 | `RateLimited` | HTTP 429 (error 2064); `retryAfter()` when the service sends Retry-After. |
-| `ConnectionFailed` | The service cannot be reached. Reads are retried first (`GEIS_READ_RETRIES`, default 2). |
+| `ConnectionFailed` | The service cannot be reached. Reads are retried first (`GEIS_RETRY_ATTEMPTS`, default 3 attempts). |
 | `InvalidConfiguration` | Missing credentials, unsupported country or label settings, unknown connection. |
 
 All exceptions extend `GeisException`. Creating shipments, pickups, number ranges and deletions is never retried; after
 a timeout check `Geis::shipments()` before sending again. Any endpoint can be called with
 `Geis::request('GET', '/api/Status', read: true)`.
+
+## Status tracking
+
+GService offers no status webhooks, so `php artisan geis:track` polls the status endpoint and dispatches
+`Beziworld\Geis\Events\ShipmentStatusChanged` whenever the status of a shipment differs from the last one seen
+(the first sighting counts as a change). The event carries `trackingNumber`, the latest `event`
+(`ShipmentStatus`), `status` and `previousStatus` (GService status codes, see `Geis::statusDefinitions()`, `null` on the first sighting) and the `connection` name.
+
+Statuses are read in batches of up to 200 numbers per request. Use `--connection=name` for another account.
+
+```bash
+php artisan geis:track 1234567890123 9876543210987
+```
+
+Without arguments the command tracks the numbers returned by a resolver: an invokable class resolved from the
+container that returns an iterable of tracking numbers.
+
+```php
+// config/geis.php: 'tracking' => ['resolver' => App\Shipping\UndeliveredGeisShipments::class, ...]
+final class UndeliveredGeisShipments
+{
+    public function __invoke(): iterable
+    {
+        return Order::query()
+            ->whereNotNull('geis_shipment_number')
+            ->whereNull('delivered_at')
+            ->where('shipped_at', '>=', now()->subDays(30))
+            ->lazy()
+            ->pluck('geis_shipment_number');
+    }
+}
+
+// routes/console.php
+Schedule::command('geis:track')->everyThirtyMinutes();
+```
+
+The last status of every number is kept in `GEIS_TRACKING_CACHE_STORE` (the default store when empty) for
+`GEIS_TRACKING_TTL` seconds (30 days). A failure for one number is reported and does not stop the others; the
+command then exits with a failure code. A status is remembered only after the event was dispatched, so a failing
+listener gets the event again on the next run.
+
+## Testing your application
+
+`Geis::fake()` replaces Geis responses with canned ones for the test and production hosts of every instance (pl, cz, sk), so the real client, its
+data objects and builders run in your tests without network access. Assertions see only requests sent to
+Geis.
+
+```php
+use Beziworld\Geis\Facades\Geis;
+
+Geis::fake();                                                     // expedition, labels, statuses, detail, dictionaries
+Geis::fake(['/api/Shipment/Status*' => [['ShipmentNumber' => '1', 'StatusCode' => '70']]]);   // override any endpoint
+
+$this->post('/orders/7/ship');
+
+Geis::assertShipmentCreated(fn (array $body) => $body['Reference'] === 'ORDER-7');
+Geis::assertLabelRequested('1234567890123');
+Geis::assertShipmentDeleted('1234567890123');
+Geis::assertSentCount(3);
+Geis::assertNothingSent();
+```
+
+## Reliability and diagnostics
+
+- **Retries:** reads (statuses, details, labels, pickup lists, dictionaries, routing) are retried after connection errors, HTTP 5xx and HTTP 429 without Retry-After, with an exponential delay
+  (`GEIS_RETRY_ATTEMPTS=3`, `GEIS_RETRY_SLEEP=200` ms, `1` disables it). Expeditions, orders, pickups, number ranges and deletions are sent
+  exactly once.
+- **Logging:** set `GEIS_LOG_CHANNEL` to a log channel to record the method, URL, status and duration of every
+  request. Bodies, headers and credentials are never logged.
+- **Health check:** `php artisan geis:ping` (alias of `geis:check`) lists the packing types and services with read-only calls.
+- **About:** `php artisan about` shows the environment and instance, whether credentials are set, the number of connections, the tracking
+  resolver and the log channel.
 
 ## Notes
 

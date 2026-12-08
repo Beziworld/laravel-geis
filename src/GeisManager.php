@@ -7,6 +7,7 @@ namespace Beziworld\Geis;
 use Beziworld\Geis\Exceptions\InvalidConfiguration;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Psr\Log\LoggerInterface;
 
 /**
  * Resolves GService clients for any number of accounts.
@@ -28,6 +29,7 @@ final class GeisManager
     public function __construct(
         private readonly HttpFactory $http,
         private readonly Config $config,
+        private readonly ?LoggerInterface $logger = null,
     ) {}
 
     /**
@@ -39,7 +41,7 @@ final class GeisManager
     {
         $name ??= $this->getDefaultConnection();
 
-        return $this->clients[$name] ??= new GeisClient($this->http, $this->configFor($name), $name);
+        return $this->clients[$name] ??= new GeisClient($this->http, $this->configFor($name), $name, $this->logger);
     }
 
     /**
@@ -49,7 +51,7 @@ final class GeisManager
      */
     public function using(GeisConfig|array $config): GeisClient
     {
-        return new GeisClient($this->http, $config instanceof GeisConfig ? $config : GeisConfig::fromArray(self::merge($this->shared(), $config)));
+        return new GeisClient($this->http, $config instanceof GeisConfig ? $config : GeisConfig::fromArray(self::merge($this->shared(), $config)), logger: $this->logger);
     }
 
     public function getDefaultConnection(): string

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Beziworld\Geis\Facades;
 
 use Beziworld\Geis\GeisManager;
+use Beziworld\Geis\Testing\GeisFake;
+use Closure;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Facade;
 
 /**
@@ -43,8 +46,79 @@ use Illuminate\Support\Facades\Facade;
  */
 final class Geis extends Facade
 {
+    /**
+     * Replaces Geis HTTP responses with canned ones for the current test.
+     *
+     * @param array<string, mixed> $responses Overrides keyed by an API path pattern, see GeisFake::fake().
+     */
+    public static function fake(array $responses = []): GeisFake
+    {
+        /** @var array<string, array<array-key, mixed>|\GuzzleHttp\Promise\PromiseInterface|\Illuminate\Http\Client\Response|(Closure(\Illuminate\Http\Client\Request): mixed)> $responses */
+        return self::testDouble()->fake($responses);
+    }
+
+    /**
+     * @param (Closure(\Illuminate\Http\Client\Request): bool)|null $callback
+     */
+    public static function assertSent(?Closure $callback = null): void
+    {
+        self::testDouble()->assertSent($callback);
+    }
+
+    /**
+     * @param (Closure(\Illuminate\Http\Client\Request): bool)|null $callback
+     */
+    public static function assertNotSent(?Closure $callback = null): void
+    {
+        self::testDouble()->assertNotSent($callback);
+    }
+
+    public static function assertSentCount(int $count): void
+    {
+        self::testDouble()->assertSentCount($count);
+    }
+
+    public static function assertNothingSent(): void
+    {
+        self::testDouble()->assertNothingSent();
+    }
+
+    /**
+     * @param (Closure(array<array-key, mixed>): bool)|null $callback
+     */
+    public static function assertShipmentCreated(?Closure $callback = null): void
+    {
+        self::testDouble()->assertShipmentCreated($callback);
+    }
+
+    public static function assertShipmentDeleted(?string $shipmentNumber = null): void
+    {
+        self::testDouble()->assertShipmentDeleted($shipmentNumber);
+    }
+
+    public static function assertLabelRequested(?string $shipmentNumber = null): void
+    {
+        self::testDouble()->assertLabelRequested($shipmentNumber);
+    }
+
+    /**
+     * Requests sent to Geis, optionally filtered by the callback.
+     *
+     * @param (Closure(\Illuminate\Http\Client\Request): bool)|null $callback
+     * @return \Illuminate\Support\Collection<int, \Illuminate\Http\Client\Request>
+     */
+    public static function recorded(?Closure $callback = null): \Illuminate\Support\Collection
+    {
+        return self::testDouble()->recorded($callback);
+    }
+
     protected static function getFacadeAccessor(): string
     {
         return GeisManager::class;
+    }
+
+    private static function testDouble(): GeisFake
+    {
+        return new GeisFake(static::getFacadeApplication()?->make(HttpFactory::class) ?? new HttpFactory());
     }
 }

@@ -32,7 +32,9 @@ abstract class TestCase extends Orchestra
         $app['config']->set('geis.customer_code', '9999001');
         $app['config']->set('geis.password', 'secret');
         $app['config']->set('geis.sandbox', true);
-        $app['config']->set('geis.read_retries', 1);
+        $app['config']->set('geis.retry.attempts', 2);
+        $app['config']->set('geis.retry.sleep', 1);
+        $app['config']->set('cache.default', 'array');
         $app['config']->set('geis.sender', [
             'name' => 'ACME Sp. z o.o.',
             'street' => 'ul. Prosta 1',

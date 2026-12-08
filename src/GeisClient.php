@@ -27,18 +27,23 @@ use Beziworld\Geis\Exceptions\AuthenticationFailed;
 use Beziworld\Geis\Exceptions\ConnectionFailed;
 use Beziworld\Geis\Exceptions\InvalidShipment;
 use Beziworld\Geis\Exceptions\RateLimited;
+use Beziworld\Geis\Support\HttpLogger;
+use Beziworld\Geis\Support\RetryPolicy;
 use Beziworld\Geis\Support\Values;
 use DateTimeInterface;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Sleep;
+use Psr\Log\LoggerInterface;
 
 /**
  * Client of the GService REST API for one account.
  *
  * Requests use HTTP Basic authentication with the customer code and
- * password. Read requests are retried on connection errors and HTTP 502,
- * 503 and 504; requests that create or delete something are never retried.
+ * password. Read requests are retried on connection errors, HTTP 5xx and
+ * HTTP 429 without Retry-After, with an exponential delay; requests that
+ * create or delete something are never retried.
  * Methods that accept many shipment numbers split them into batches of 200,
  * the documented limit per call.
  */
@@ -46,13 +51,11 @@ final class GeisClient
 {
     public const int BATCH_LIMIT = 200;
 
-    /** @var list<int> */
-    private const array RETRYABLE_STATUSES = [502, 503, 504];
-
     public function __construct(
         private readonly HttpFactory $http,
         private readonly GeisConfig $config,
         private readonly ?string $connection = null,
+        private readonly ?LoggerInterface $logger = null,
     ) {}
 
     public function config(): GeisConfig
@@ -368,6 +371,7 @@ final class GeisClient
         $queryString = Values::query($query);
         $url = $this->config->baseUrl() . $path . ($queryString !== '' ? '?' . $queryString : '');
         $operation = $method . ' ' . $path;
+        // Only read requests are repeated; a repeated create or delete could act twice.
         $response = $this->send($method, $url, $body, $operation, $read ? $this->config->readRetries : 0);
         $json = $response->json();
         $json = is_array($json) ? $json : [];
@@ -400,7 +404,13 @@ final class GeisClient
 
         while (true) {
             try {
-                $request = $this->http->createPendingRequest()
+                $request = $this->http->createPendingRequest();
+
+                if ($this->logger !== null) {
+                    $request->withMiddleware(HttpLogger::middleware($this->logger, 'Geis'));
+                }
+
+                $request = $request
                     ->timeout($this->config->timeout)
                     ->withBasicAuth($this->config->customerCode, $this->config->password)
                     ->acceptJson()
@@ -411,13 +421,17 @@ final class GeisClient
                     : $request->send($method, $url);
             } catch (ConnectionException $exception) {
                 if ($attempt++ < $retries) {
+                    Sleep::usleep($this->config->retryPolicy()->delay($attempt) * 1000);
+
                     continue;
                 }
 
                 throw ConnectionFailed::during($operation, $exception);
             }
 
-            if (in_array($response->status(), self::RETRYABLE_STATUSES, true) && $attempt++ < $retries) {
+            if (RetryPolicy::isTransientResponse($response) && $attempt++ < $retries) {
+                Sleep::usleep($this->config->retryPolicy()->delay($attempt) * 1000);
+
                 continue;
             }
 

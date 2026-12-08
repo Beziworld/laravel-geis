@@ -10,6 +10,8 @@ use Illuminate\Console\Command;
 
 /**
  * Read-only connection check: lists the packing types and the additional services enabled for the account.
+ *
+ * The command also serves as the "geis:ping" health check.
  */
 final class CheckCommand extends Command
 {
@@ -17,6 +19,9 @@ final class CheckCommand extends Command
     protected $signature = 'geis:check
         {--connection= : Connection name from config/geis.php}
         {--country=PL : Destination country for the list of additional services}';
+
+    /** @var array<string> */
+    protected $aliases = ['geis:ping'];
 
     /** @var string */
     protected $description = 'Check the Geis GService credentials and list packing types and additional services';

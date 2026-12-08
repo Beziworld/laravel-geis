@@ -26,8 +26,15 @@ return [
     | country selects the instance: pl (gservice.geis.pl), cz or sk. The
     | sandbox uses the test host (gservicetest.geis.pl), which has its own
     | credentials. Language is sent as Accept-Language (pl-PL, cs-CZ, en-GB,
-    | sk-SK); the instance language is used when empty. Read requests are
-    | retried "read_retries" times on connection errors and HTTP 502/503/504.
+    | sk-SK); the instance language is used when empty.
+    |
+    | Read requests (statuses, details, labels, dictionaries) are retried on
+    | connection errors, HTTP 5xx and HTTP 429 without Retry-After, with an
+    | exponential delay: "attempts" is the total number of tries (1 disables
+    | retrying), "sleep" the first delay in milliseconds. Shipments, orders,
+    | pickups and deletions are never retried. Set a log channel to record
+    | the method, URL, status and duration of every request; bodies, headers
+    | and credentials are never logged.
     |
     */
 
@@ -43,7 +50,14 @@ return [
 
     'timeout' => (int) env('GEIS_TIMEOUT', 30),
 
-    'read_retries' => (int) env('GEIS_READ_RETRIES', 2),
+    'retry' => [
+        'attempts' => (int) env('GEIS_RETRY_ATTEMPTS', 3),
+        'sleep' => (int) env('GEIS_RETRY_SLEEP', 200),
+    ],
+
+    'log' => [
+        'channel' => env('GEIS_LOG_CHANNEL'),
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -83,6 +97,28 @@ return [
             'phone' => env('GEIS_SENDER_CONTACT_PHONE'),
             'email' => env('GEIS_SENDER_CONTACT_EMAIL'),
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Status tracking
+    |--------------------------------------------------------------------------
+    |
+    | "php artisan geis:track" reads the statuses of the given shipment
+    | numbers (up to 200 per request), or of the numbers returned by the
+    | resolver when none are given, and dispatches ShipmentStatusChanged
+    | when a status code differs from the last one seen. The resolver is an
+    | invokable class resolved from the container that returns an iterable
+    | of shipment numbers, for example the shipments of undelivered orders.
+    | The last status of every number is kept in the given cache store for
+    | "ttl" seconds (30 days by default).
+    |
+    */
+
+    'tracking' => [
+        'resolver' => env('GEIS_TRACKING_RESOLVER'),
+        'cache_store' => env('GEIS_TRACKING_CACHE_STORE'),
+        'ttl' => (int) env('GEIS_TRACKING_TTL', 60 * 60 * 24 * 30),
     ],
 
     /*
